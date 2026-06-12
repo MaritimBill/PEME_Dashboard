@@ -448,6 +448,9 @@
             <button type="button" class="nav-tab" onclick="switchTab('electrolyzer')">
                 <svg class="icon"><use href="#icon-stack"></use></svg>Electrolyzer
             </button>
+            <button type="button" class="nav-tab" onclick="switchTab('sensors')">
+                <svg class="icon"><use href="#icon-signal"></use></svg>Sensors
+            </button>
         </div>
 
         <div id="controllerTab" class="tab-content">
@@ -538,6 +541,39 @@
             </div>
         </div>
 
+        <div id="sensorsTab" class="tab-content" style="display:none">
+            <div class="dashboard-grid">
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Stack Pressure (STPR)</h3></div><div class="card-value"><span id="stprValue">0.0</span><span class="card-unit">kPa</span></div><div class="progress-bar"><div class="progress-fill" id="stprBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-water"></use></svg>Water Inlet Pressure</h3></div><div class="card-value"><span id="wiprValue">0.0</span><span class="card-unit">kPa</span></div><div class="progress-bar"><div class="progress-fill" id="wiprBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-water"></use></svg>Water Conductivity</h3></div><div class="card-value"><span id="wcdValue">0.0</span><span class="card-unit">µS/cm</span></div><div class="progress-bar"><div class="progress-fill" id="wcdBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-gas"></use></svg>H₂ (Stack) MQ-8</h3></div><div class="card-value"><span id="mq8hValue">0</span><span class="card-unit">ppm</span></div><div class="progress-bar"><div class="progress-fill" id="mq8hBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-gas"></use></svg>H₂ (Storage) MQ-8</h3></div><div class="card-value"><span id="mq8h2Value">0</span><span class="card-unit">ppm</span></div><div class="progress-bar"><div class="progress-fill" id="mq8h2Bar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-power"></use></svg>PV Input (PVIN)</h3></div><div class="card-value"><span id="pvinValue">0.0</span><span class="card-unit">V</span></div><div class="progress-bar"><div class="progress-fill" id="pvinBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-power"></use></svg>PEM Current (POUT)</h3></div><div class="card-value"><span id="pemCurrentValue">0.0</span><span class="card-unit">A</span></div><div class="progress-bar"><div class="progress-fill" id="pemCurrentBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-power"></use></svg>Grid Input</h3></div><div class="card-value"><span id="gridValue">0.0</span><span class="card-unit">V</span></div><div class="progress-bar"><div class="progress-fill" id="gridBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Water Temp (WTS)</h3></div><div class="card-value"><span id="wtsValue">0.0</span><span class="card-unit">°C</span></div><div class="progress-bar"><div class="progress-fill" id="wtsBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Hydrogen Temp (HTS)</h3></div><div class="card-value"><span id="htsValue">0.0</span><span class="card-unit">°C</span></div><div class="progress-bar"><div class="progress-fill" id="htsBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Oxygen Temp (OTS)</h3></div><div class="card-value"><span id="otsValue">0.0</span><span class="card-unit">°C</span></div><div class="progress-bar"><div class="progress-fill" id="otsBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Stack Temp (STS)</h3></div><div class="card-value"><span id="stsValue">0.0</span><span class="card-unit">°C</span></div><div class="progress-bar"><div class="progress-fill" id="stsBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-temperature"></use></svg>Heater Temp (HTR)</h3></div><div class="card-value"><span id="htrValue">0.0</span><span class="card-unit">°C</span></div><div class="progress-bar"><div class="progress-fill" id="htrBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-water"></use></svg>Water Flow (FLOW)</h3></div><div class="card-value"><span id="flowValue">0.0</span><span class="card-unit">L/min</span></div><div class="progress-bar"><div class="progress-fill" id="flowBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-water"></use></svg>Water Level (LVL)</h3></div><div class="card-value"><span id="lvlValue">0.0</span><span class="card-unit">%</span></div><div class="progress-bar"><div class="progress-fill" id="lvlBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-gas"></use></svg>O₂ Stack (O2S)</h3></div><div class="card-value"><span id="o2sValue">0</span><span class="card-unit">ppm</span></div><div class="progress-bar"><div class="progress-fill" id="o2sBar" style="width:0%"></div></div></div>
+                <div class="card"><div class="card-title"><h3><svg class="icon"><use href="#icon-gas"></use></svg>O₂ Storage (O2S2)</h3></div><div class="card-value"><span id="o2s2Value">0</span><span class="card-unit">ppm</span></div><div class="progress-bar"><div class="progress-fill" id="o2s2Bar" style="width:0%"></div></div></div>
+            </div>
+            <div class="control-panel">
+                <h3 class="panel-heading"><svg class="icon-large"><use href="#icon-controller"></use></svg>Sensor Control & Actuators</h3>
+                <div class="control-grid">
+                    <div class="control-group"><label class="control-label"><svg class="icon-small"><use href="#icon-power"></use></svg>Power Output Relay (POUT/D8)</label>
+                        <div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="sendCommand('RELAY_ON')">ON</button><button class="btn btn-danger" onclick="sendCommand('RELAY_OFF')">OFF</button></div>
+                    </div>
+                    <div class="control-group"><label class="control-label"><svg class="icon-small"><use href="#icon-controller"></use></svg>Converter PWM (CTRL/D9)</label>
+                        <div class="slider-container"><input type="range" id="pwmSlider" min="0" max="255" value="128" oninput="updatePwmSlider(this.value)" onmouseup="sendPwmCommand()"><span class="monospace" id="pwmValue">128</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="footer">
             <svg class="icon-small"><use href="#icon-medical"></use></svg>
             <p>PEM Medical Oxygen System Dashboard | Real-time monitoring and control</p>
@@ -559,22 +595,10 @@
         let lastUserSliderTime = 0;
 
         const DEFAULT_VALUES = {
-            production: 35.0,
-            efficiency: 78.5,
-            safetyMargin: 85.2,
-            water: 75.0,
-            temperature: 42.5,
-            purity: 99.7,
-            oxygen: 0,
-            hydrogen: 0,
-            reserve: 68.5,
-            battery: 12.6,
-            safetySetpoint: 35,
-            controllerType: 'SAFETY-MPC',
-            systemMode: 'AUTO',
-            safetyViolations: 0,
-            emergencyProtocol: false,
-            powerSource: 'Grid'
+            production: 35.0, efficiency: 78.5, safetyMargin: 85.2, water: 75.0, temperature: 42.5,
+            purity: 99.7, oxygen: 0, hydrogen: 0, reserve: 68.5, battery: 12.6, safetySetpoint: 35,
+            controllerType: 'SAFETY-MPC', systemMode: 'AUTO', safetyViolations: 0, emergencyProtocol: false, powerSource: 'Grid',
+            stpr: 125, wipr: 85, wcd: 12, mq8h: 8, mq8h2: 3, pvin: 48.2, pemCurrent: 32.5, grid: 230, wts: 24, hts: 38, ots: 36, sts: 52, htr: 45, flow: 2.3, lvl: 68, o2s: 210, o2s2: 195
         };
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -591,27 +615,19 @@
                 clientId: 'pem-web-' + Math.random().toString(16).substr(2, 8),
                 clean: true, connectTimeout: 4000, reconnectPeriod: 1000
             });
-
             mqttClient.on('connect', function() {
                 updateStatus('mqtt-only', 'Connected to MQTT');
                 mqttClient.subscribe(TOPICS.ARDUINO_PRIMARY);
                 mqttClient.subscribe(TOPICS.ARDUINO_SECONDARY);
                 mqttClient.subscribe(TOPICS.ARDUINO_STATUS);
             });
-
             mqttClient.on('message', function(topic, message) {
-                if (topic === TOPICS.ARDUINO_PRIMARY ||
-                    topic === TOPICS.ARDUINO_SECONDARY ||
-                    topic === TOPICS.ARDUINO_STATUS) {
+                if (topic === TOPICS.ARDUINO_PRIMARY || topic === TOPICS.ARDUINO_SECONDARY || topic === TOPICS.ARDUINO_STATUS) {
                     lastArduinoDataTime = Date.now();
-                    if (!arduinoConnected) {
-                        arduinoConnected = true;
-                        updateStatus('connected', 'Connected to Arduino');
-                    }
+                    if (!arduinoConnected) { arduinoConnected = true; updateStatus('connected', 'Connected to Arduino'); }
                     processArduinoData(topic, message.toString());
                 }
             });
-
             mqttClient.on('error', function() { updateStatus('disconnected', 'Connection failed'); });
             mqttClient.on('close', function() { updateStatus('disconnected', 'Disconnected'); });
             mqttClient.on('offline', function() { updateStatus('disconnected', 'Offline'); });
@@ -625,11 +641,7 @@
             }
         }
 
-        function resetToDefaultValues() {
-            updateDashboard(DEFAULT_VALUES);
-            updateLastUpdate();
-        }
-
+        function resetToDefaultValues() { updateDashboard(DEFAULT_VALUES); updateLastUpdate(); }
         function updateStatus(status, message) {
             const dot = document.getElementById('statusDot'), text = document.getElementById('statusText');
             dot.className = 'status-dot'; text.textContent = message;
@@ -639,220 +651,91 @@
         }
 
         function processArduinoData(topic, message) {
-            try {
-                const data = JSON.parse(message);
-                latestArduinoData = Object.assign({}, latestArduinoData, data);
-                if (topic === TOPICS.ARDUINO_STATUS) {
-                    latestArduinoData.status = data.status || latestArduinoData.status;
-                    latestArduinoData.uptime_ms = data.uptime_ms || latestArduinoData.uptime_ms;
-                }
-                updateDashboard(latestArduinoData);
-                updateTrendChart(latestArduinoData);
-                updateLastUpdate();
-            } catch(err) {
-                console.error('Error parsing Arduino data:', err);
-            }
+            try { const data = JSON.parse(message); latestArduinoData = Object.assign({}, latestArduinoData, data); updateDashboard(latestArduinoData); updateTrendChart(latestArduinoData); updateLastUpdate(); } 
+            catch(err) { console.error('Error parsing Arduino data:', err); }
         }
 
         function updateDashboard(data) {
             if (!data) return;
             const production = (data.slider ?? data.prodRateSet ?? data.production ?? data.safetySetpoint ?? 0);
-            const efficiency = data.efficiency ?? 0;
-            const safetyMargin = data.safetyMargin ?? data.safety ?? 0;
-            const water = data.water_tank_l ?? data.water ?? 0;
-            const temperature = data.temperature ?? 0;
-            const purity = data.o2Purity ?? data.purity ?? 0;
-            const o2Rate = data.o2ProductionRate ?? 0;
-            const h2Rate = data.h2ProductionRate ?? 0;
-            const o2Percent = Math.min(100, Math.max(0, o2Rate * 100));
-            const h2Percent = Math.min(100, Math.max(0, h2Rate * 100));
-            const reserve = data.reserve ?? water;
-            const batteryVoltage = data.batteryVoltage ?? data.battery ?? 0;
-            const batteryPercent = data.batteryPercent ?? (batteryVoltage ? Math.min(100, Math.max(0, (batteryVoltage - 3.0) / (4.2 - 3.0) * 100)) : 0);
-            const powerSource = data.power_source ?? data.powerSource ?? 'Grid';
-            const systemMode = data.mode ?? data.systemMode ?? '--';
-            const controllerType = data.controllerType ?? systemMode ?? '--';
-            const safetySetpoint = data.safetySetpoint ?? production;
+            const efficiency = data.efficiency ?? 0; const safetyMargin = data.safetyMargin ?? data.safety ?? 0;
+            const water = data.water_tank_l ?? data.water ?? 0; const temperature = data.temperature ?? 0;
+            const purity = data.o2Purity ?? data.purity ?? 0; const o2Rate = data.o2ProductionRate ?? 0;
+            const h2Rate = data.h2ProductionRate ?? 0; const o2Percent = Math.min(100, Math.max(0, o2Rate * 100));
+            const h2Percent = Math.min(100, Math.max(0, h2Rate * 100)); const reserve = data.reserve ?? water;
+            const batteryVoltage = data.batteryVoltage ?? data.battery ?? 0; const batteryPercent = data.batteryPercent ?? (batteryVoltage ? Math.min(100, Math.max(0, (batteryVoltage - 3.0) / (4.2 - 3.0) * 100)) : 0);
+            const powerSource = data.power_source ?? data.powerSource ?? 'Grid'; const systemMode = data.mode ?? data.systemMode ?? '--';
+            const controllerType = data.controllerType ?? systemMode ?? '--'; const safetySetpoint = data.safetySetpoint ?? production;
             const gsmRssi = data.gsm ?? -1;
-
-            // Only update slider if not recently touched by user
-            if (Date.now() - lastUserSliderTime > 500) {
-                const slider = document.getElementById('productionSlider');
-                if (slider && slider.value != Math.round(production)) {
-                    slider.value = Math.round(production);
-                    document.getElementById('sliderValue').textContent = Math.round(production) + '%';
-                }
-            }
-
+            if (Date.now() - lastUserSliderTime > 500) { const slider = document.getElementById('productionSlider'); if (slider && slider.value != Math.round(production)) { slider.value = Math.round(production); document.getElementById('sliderValue').textContent = Math.round(production) + '%'; } }
             updateValue('productionValue', production, '%'); updateBar('productionBar', production);
             updateValue('efficiencyValue', efficiency, '%'); updateBar('efficiencyBar', efficiency);
-            updateEfficiencyGauge(efficiency);
-            updateValue('safetyValue', safetyMargin, '%'); updateBar('safetyBar', safetyMargin);
-            updateValue('waterValue', water, '%'); updateBar('waterBar', water);
-            updateValue('tempValue', temperature, '°C'); updateBar('tempBar', temperature);
-            updateValue('purityValue', purity, '%'); updateBar('purityBar', purity);
-            updateValue('oxygenValue', o2Percent, '%'); updateBar('oxygenBar', o2Percent);
-            updateValue('hydrogenValue', h2Percent, '%'); updateBar('hydrogenBar', h2Percent);
-            updateValue('reserveValue', reserve, '%'); updateBar('reserveBar', reserve);
+            updateEfficiencyGauge(efficiency); updateValue('safetyValue', safetyMargin, '%'); updateBar('safetyBar', safetyMargin);
+            updateValue('waterValue', water, '%'); updateBar('waterBar', water); updateValue('tempValue', temperature, '°C'); updateBar('tempBar', temperature);
+            updateValue('purityValue', purity, '%'); updateBar('purityBar', purity); updateValue('oxygenValue', o2Percent, '%'); updateBar('oxygenBar', o2Percent);
+            updateValue('hydrogenValue', h2Percent, '%'); updateBar('hydrogenBar', h2Percent); updateValue('reserveValue', reserve, '%'); updateBar('reserveBar', reserve);
             if (batteryVoltage) { updateValue('batteryValue', batteryVoltage, 'V'); updateBar('batteryBar', batteryPercent); }
-            updateValue('panelBattery', batteryPercent, '%');
-            updateBatteryIcon(batteryPercent);
+            updateValue('panelBattery', batteryPercent, '%'); updateBatteryIcon(batteryPercent);
             document.getElementById('productionTarget').textContent = `Target: ${safetySetpoint.toFixed(1)}%`;
-            document.getElementById('powerSource').textContent = powerSource;
-            document.getElementById('controllerStatus').textContent = controllerType;
+            document.getElementById('powerSource').textContent = powerSource; document.getElementById('controllerStatus').textContent = controllerType;
             document.getElementById('systemMode').textContent = systemMode;
-
-            // GSM signal indicator
-            let gsmText = "No signal";
-            if (gsmRssi >= 20) gsmText = "4G";
-            else if (gsmRssi >= 10) gsmText = "3G";
-            else if (gsmRssi >= 2) gsmText = "GPRS";
+            let gsmText = "No signal"; if (gsmRssi >= 20) gsmText = "4G"; else if (gsmRssi >= 10) gsmText = "3G"; else if (gsmRssi >= 2) gsmText = "GPRS";
             document.getElementById('panelGsm').innerHTML = gsmText;
+
+            // Sensors Tab update
+            updateValue('stprValue', data.stpr ?? DEFAULT_VALUES.stpr, 'kPa'); updateBar('stprBar', ((data.stpr ?? DEFAULT_VALUES.stpr)/200)*100);
+            updateValue('wiprValue', data.wipr ?? DEFAULT_VALUES.wipr, 'kPa'); updateBar('wiprBar', ((data.wipr ?? DEFAULT_VALUES.wipr)/150)*100);
+            updateValue('wcdValue', data.wcd ?? DEFAULT_VALUES.wcd, 'µS/cm'); updateBar('wcdBar', ((data.wcd ?? DEFAULT_VALUES.wcd)/50)*100);
+            updateValue('mq8hValue', data.mq8h ?? DEFAULT_VALUES.mq8h, 'ppm'); updateBar('mq8hBar', ((data.mq8h ?? DEFAULT_VALUES.mq8h)/500)*100);
+            updateValue('mq8h2Value', data.mq8h2 ?? DEFAULT_VALUES.mq8h2, 'ppm'); updateBar('mq8h2Bar', ((data.mq8h2 ?? DEFAULT_VALUES.mq8h2)/500)*100);
+            updateValue('pvinValue', data.pvin ?? DEFAULT_VALUES.pvin, 'V'); updateBar('pvinBar', ((data.pvin ?? DEFAULT_VALUES.pvin)/60)*100);
+            updateValue('pemCurrentValue', data.pemCurrent ?? DEFAULT_VALUES.pemCurrent, 'A'); updateBar('pemCurrentBar', ((data.pemCurrent ?? DEFAULT_VALUES.pemCurrent)/100)*100);
+            updateValue('gridValue', data.grid ?? DEFAULT_VALUES.grid, 'V'); updateBar('gridBar', ((data.grid ?? DEFAULT_VALUES.grid)/300)*100);
+            updateValue('wtsValue', data.wts ?? DEFAULT_VALUES.wts, '°C'); updateBar('wtsBar', ((data.wts ?? DEFAULT_VALUES.wts)/100)*100);
+            updateValue('htsValue', data.hts ?? DEFAULT_VALUES.hts, '°C'); updateBar('htsBar', ((data.hts ?? DEFAULT_VALUES.hts)/100)*100);
+            updateValue('otsValue', data.ots ?? DEFAULT_VALUES.ots, '°C'); updateBar('otsBar', ((data.ots ?? DEFAULT_VALUES.ots)/100)*100);
+            updateValue('stsValue', data.sts ?? DEFAULT_VALUES.sts, '°C'); updateBar('stsBar', ((data.sts ?? DEFAULT_VALUES.sts)/100)*100);
+            updateValue('htrValue', data.htr ?? DEFAULT_VALUES.htr, '°C'); updateBar('htrBar', ((data.htr ?? DEFAULT_VALUES.htr)/100)*100);
+            updateValue('flowValue', data.flow ?? DEFAULT_VALUES.flow, 'L/min'); updateBar('flowBar', ((data.flow ?? DEFAULT_VALUES.flow)/10)*100);
+            updateValue('lvlValue', data.lvl ?? DEFAULT_VALUES.lvl, '%'); updateBar('lvlBar', data.lvl ?? DEFAULT_VALUES.lvl);
+            updateValue('o2sValue', data.o2s ?? DEFAULT_VALUES.o2s, 'ppm'); updateBar('o2sBar', ((data.o2s ?? DEFAULT_VALUES.o2s)/1000)*100);
+            updateValue('o2s2Value', data.o2s2 ?? DEFAULT_VALUES.o2s2, 'ppm'); updateBar('o2s2Bar', ((data.o2s2 ?? DEFAULT_VALUES.o2s2)/1000)*100);
         }
 
-        function updateValue(id, val, unit) { 
-            const el = document.getElementById(id); 
-            if (el && val !== undefined) el.textContent = typeof val === 'number' ? val.toFixed(1) + unit : val; 
-        }
-        
-        function updateBar(id, val) { 
-            const el = document.getElementById(id); 
-            if (el) {
-                const pct = Math.min(100, Math.max(0, val));
-                el.style.width = pct + '%'; 
-                const color = pct >= 95 ? {start: 'var(--success)', end: '#16a085'} : valueToColor(pct);
-                el.style.background = `linear-gradient(90deg, ${color.start}, ${color.end})`;
-            }
-        }
-
-        function updateBatteryIcon(level) {
-            const pct = Math.min(100, Math.max(0, level));
-            const fillRect = document.querySelector('.battery-fill');
-            if (fillRect) {
-                const maxWidth = 12.5;
-                fillRect.setAttribute('width', (maxWidth * pct / 100).toFixed(2));
-            }
-        }
-
+        function updateValue(id, val, unit) { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = typeof val === 'number' ? val.toFixed(1) + unit : val; }
+        function updateBar(id, val) { const el = document.getElementById(id); if (el) { const pct = Math.min(100, Math.max(0, val)); el.style.width = pct + '%'; const color = pct >= 95 ? {start: 'var(--success)', end: '#16a085'} : valueToColor(pct); el.style.background = `linear-gradient(90deg, ${color.start}, ${color.end})`; } }
+        function updateBatteryIcon(level) { const pct = Math.min(100, Math.max(0, level)); const fillRect = document.querySelector('.battery-fill'); if (fillRect) { const maxWidth = 12.5; fillRect.setAttribute('width', (maxWidth * pct / 100).toFixed(2)); } }
         function updateEfficiencyGauge(value) {
-            const pct = Math.min(100, Math.max(0, value || 0));
-            const gauge = document.getElementById('efficiencyGauge');
-            const label = document.getElementById('efficiencyGaugeLabel');
-            const status = document.getElementById('efficiencyGaugeStatus');
-            if (gauge) {
-                const radius = 50;
-                const circumference = 2 * Math.PI * radius;
-                gauge.style.strokeDasharray = circumference;
-                gauge.style.strokeDashoffset = circumference - (pct / 100) * circumference;
-                gauge.style.stroke = 'var(--success)';
-            }
+            const pct = Math.min(100, Math.max(0, value || 0)); const gauge = document.getElementById('efficiencyGauge'); const label = document.getElementById('efficiencyGaugeLabel'); const status = document.getElementById('efficiencyGaugeStatus');
+            if (gauge) { const radius = 50; const circumference = 2 * Math.PI * radius; gauge.style.strokeDasharray = circumference; gauge.style.strokeDashoffset = circumference - (pct / 100) * circumference; gauge.style.stroke = 'var(--success)'; }
             if (label) label.textContent = pct.toFixed(1) + '%';
-            if (status) {
-                status.textContent = pct >= 85 ? 'Excellent' : pct >= 70 ? 'Good' : pct >= 50 ? 'Fair' : 'Needs attention';
-                status.style.color = pct >= 70 ? '#b7f2d0' : '#ffd166';
-            }
+            if (status) { status.textContent = pct >= 85 ? 'Excellent' : pct >= 70 ? 'Good' : pct >= 50 ? 'Fair' : 'Needs attention'; status.style.color = pct >= 70 ? '#b7f2d0' : '#ffd166'; }
         }
-
-        function valueToColor(value) {
-            const hue = Math.round((value * 120) / 100);
-            const start = `hsl(${hue}, 85%, 55%)`;
-            const end = `hsl(${hue}, 85%, 70%)`;
-            return { start, end };
-        }
-
+        function valueToColor(value) { const hue = Math.round((value * 120) / 100); return { start: `hsl(${hue}, 85%, 55%)`, end: `hsl(${hue}, 85%, 70%)` }; }
         function updateTrendChart(data) {
-            const now = new Date().toLocaleTimeString('en-US', { hour12: false });
-            const prod = data.slider ?? data.prodRateSet ?? data.production ?? 0;
-            const eff = data.efficiency ?? 0;
-            const safety = data.safetyMargin ?? data.safety ?? 0;
-            dataHistory.time.push(now);
-            dataHistory.production.push(prod);
-            dataHistory.efficiency.push(eff);
-            dataHistory.safetyMargin.push(safety);
-            if (dataHistory.time.length > 20) {
-                dataHistory.time.shift();
-                dataHistory.production.shift();
-                dataHistory.efficiency.shift();
-                dataHistory.safetyMargin.shift();
-            }
-            if (trendChart) {
-                trendChart.data.labels = dataHistory.time;
-                trendChart.data.datasets[0].data = dataHistory.production;
-                trendChart.data.datasets[1].data = dataHistory.efficiency;
-                trendChart.data.datasets[2].data = dataHistory.safetyMargin;
-                trendChart.update('none');
-            }
+            const now = new Date().toLocaleTimeString('en-US', { hour12: false }); const prod = data.slider ?? data.prodRateSet ?? data.production ?? 0; const eff = data.efficiency ?? 0; const safety = data.safetyMargin ?? data.safety ?? 0;
+            dataHistory.time.push(now); dataHistory.production.push(prod); dataHistory.efficiency.push(eff); dataHistory.safetyMargin.push(safety);
+            if (dataHistory.time.length > 20) { dataHistory.time.shift(); dataHistory.production.shift(); dataHistory.efficiency.shift(); dataHistory.safetyMargin.shift(); }
+            if (trendChart) { trendChart.data.labels = dataHistory.time; trendChart.data.datasets[0].data = dataHistory.production; trendChart.data.datasets[1].data = dataHistory.efficiency; trendChart.data.datasets[2].data = dataHistory.safetyMargin; trendChart.update('none'); }
         }
-
-        function updateLastUpdate() {
-            if (arduinoConnected) {
-                document.getElementById('lastUpdate').textContent = 'Last update: ' + new Date().toLocaleTimeString('en-US', { hour12: false, hour:'2-digit', minute:'2-digit', second:'2-digit' });
-            }
-        }
-
-        function updatePanelTime() {
-            const now = new Date();
-            document.getElementById('panelTime').textContent = now.toLocaleTimeString('en-US', { hour12: false, hour:'2-digit', minute:'2-digit' });
-        }
-
-        function sendCommand(cmd) { 
-            if (!arduinoConnected) alert('Arduino not connected'); 
-            else mqttClient.publish(TOPICS.WEB_CONTROL, cmd);
-        }
-        
-        function sendProductionSetpoint() { 
-            if (!arduinoConnected) alert('Arduino not connected'); 
-            else {
-                const val = parseFloat(document.getElementById('productionSlider').value);
-                lastUserSliderTime = Date.now();
-                mqttClient.publish(TOPICS.WEB_CONTROL, JSON.stringify({manualProduction: val}));
-            }
-        }
-        
-        function sendEconomicSetpoint() { 
-            if (!arduinoConnected) alert('Arduino not connected'); 
-            else mqttClient.publish(TOPICS.WEB_CONTROL, JSON.stringify({economicSetpoint:parseFloat(document.getElementById('economicSlider').value)})); 
-        }
-        
-        function updateProductionSlider(v) { 
-            document.getElementById('sliderValue').textContent = v + '%';
-            lastUserSliderTime = Date.now();
-        }
+        function updateLastUpdate() { if (arduinoConnected) document.getElementById('lastUpdate').textContent = 'Last update: ' + new Date().toLocaleTimeString('en-US', { hour12: false, hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
+        function updatePanelTime() { document.getElementById('panelTime').textContent = new Date().toLocaleTimeString('en-US', { hour12: false, hour:'2-digit', minute:'2-digit' }); }
+        function sendCommand(cmd) { if (!arduinoConnected) alert('Arduino not connected'); else mqttClient.publish(TOPICS.WEB_CONTROL, cmd); }
+        function sendProductionSetpoint() { if (!arduinoConnected) alert('Arduino not connected'); else { const val = parseFloat(document.getElementById('productionSlider').value); lastUserSliderTime = Date.now(); mqttClient.publish(TOPICS.WEB_CONTROL, JSON.stringify({manualProduction: val})); } }
+        function sendEconomicSetpoint() { if (!arduinoConnected) alert('Arduino not connected'); else mqttClient.publish(TOPICS.WEB_CONTROL, JSON.stringify({economicSetpoint:parseFloat(document.getElementById('economicSlider').value)})); }
+        function updateProductionSlider(v) { document.getElementById('sliderValue').textContent = v + '%'; lastUserSliderTime = Date.now(); }
         function updateEconomicSlider(v) { document.getElementById('economicValue').textContent = v + '%'; }
-
+        function updatePwmSlider(v) { document.getElementById('pwmValue').textContent = v; }
+        function sendPwmCommand() { if (!arduinoConnected) alert('Arduino not connected'); else { const val = parseInt(document.getElementById('pwmSlider').value); mqttClient.publish(TOPICS.WEB_CONTROL, JSON.stringify({pwmSetpoint: val})); } }
         function switchTab(tab) {
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById('controllerTab').style.display = 'none';
-            document.getElementById('electrolyzerTab').style.display = 'none';
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); event.target.classList.add('active');
+            document.getElementById('controllerTab').style.display = 'none'; document.getElementById('electrolyzerTab').style.display = 'none'; document.getElementById('sensorsTab').style.display = 'none';
             document.getElementById(tab + 'Tab').style.display = 'block';
         }
-
         function initializeCharts() {
-            for (let i = 0; i < 20; i++) {
-                const time = new Date(Date.now() - (19 - i) * 3000).toLocaleTimeString('en-US', { hour12: false });
-                dataHistory.time.push(time);
-                dataHistory.production.push(35 + (Math.random() * 4 - 2));
-                dataHistory.efficiency.push(78 + (Math.random() * 4 - 2));
-                dataHistory.safetyMargin.push(85 + (Math.random() * 4 - 2));
-            }
-            trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
-                type: 'line', 
-                data: { 
-                    labels: dataHistory.time, 
-                    datasets: [
-                        { label: 'Production (%)', data: dataHistory.production, borderColor: '#00b4d8', backgroundColor: 'rgba(0,180,216,0.1)', borderWidth: 2, fill: true, tension: 0.4 },
-                        { label: 'Efficiency (%)', data: dataHistory.efficiency, borderColor: '#06d6a0', backgroundColor: 'rgba(6,214,160,0.1)', borderWidth: 2, fill: true, tension: 0.4 },
-                        { label: 'Safety Margin (%)', data: dataHistory.safetyMargin, borderColor: '#ef476f', backgroundColor: 'rgba(239,71,111,0.1)', borderWidth: 2, fill: true, tension: 0.4 }
-                    ]
-                }, 
-                options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 }, 
-                    plugins: { legend: { labels: { color: '#e0e1dd', font: { family: 'Roboto Mono' } } } }, 
-                    scales: { x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#e0e1dd', font: { family: 'Roboto Mono', size: 10 } } }, 
-                               y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#e0e1dd', font: { family: 'Roboto Mono', size: 10 } } } } 
-                }
-            });
+            for (let i = 0; i < 20; i++) { const time = new Date(Date.now() - (19 - i) * 3000).toLocaleTimeString('en-US', { hour12: false }); dataHistory.time.push(time); dataHistory.production.push(35 + (Math.random() * 4 - 2)); dataHistory.efficiency.push(78 + (Math.random() * 4 - 2)); dataHistory.safetyMargin.push(85 + (Math.random() * 4 - 2)); }
+            trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), { type: 'line', data: { labels: dataHistory.time, datasets: [{ label: 'Production (%)', data: dataHistory.production, borderColor: '#00b4d8', backgroundColor: 'rgba(0,180,216,0.1)', borderWidth: 2, fill: true, tension: 0.4 }, { label: 'Efficiency (%)', data: dataHistory.efficiency, borderColor: '#06d6a0', backgroundColor: 'rgba(6,214,160,0.1)', borderWidth: 2, fill: true, tension: 0.4 }, { label: 'Safety Margin (%)', data: dataHistory.safetyMargin, borderColor: '#ef476f', backgroundColor: 'rgba(239,71,111,0.1)', borderWidth: 2, fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 0 }, plugins: { legend: { labels: { color: '#e0e1dd', font: { family: 'Roboto Mono' } } } }, scales: { x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#e0e1dd', font: { family: 'Roboto Mono', size: 10 } } }, y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#e0e1dd', font: { family: 'Roboto Mono', size: 10 } } } } } });
         }
     </script>
 </body>
-</html>
+    </html>

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111918">
+  <title>PEMWE | Stack Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #101715;
+      --panel: #18211e;
+      --panel-raised: #202c28;
+      --line: #35443e;
+      --text: #edf1e9;
+      --muted: #9daaa1;
+      --green: #b7ef63;
+      --cyan: #62d9d0;
+      --amber: #ffc466;
+      --red: #ff716b;
+      --mono: "IBM Plex Mono", Consolas, monospace;
+      --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--mono);
+      background-color: var(--ink);
+      background-image: linear-gradient(rgba(183,239,99,.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(183,239,99,.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1480px; margin: 0 auto; padding: 22px clamp(16px, 3vw, 40px) 30px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 42px; aspect-ratio: 1; border: 1px solid var(--green); color: var(--green); font: 700 20px var(--display); }
+    .brand h1 { margin: 0; font: 700 25px/1 var(--display); letter-spacing: .04em; }
+    .brand p { margin: 5px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .connection { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .lamp { width: 9px; aspect-ratio: 1; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px currentColor; color: var(--amber); }
+    .lamp.online { background: var(--green); color: var(--green); }
+    .lamp.error { background: var(--red); color: var(--red); }
+    .headline { display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 28px 0 20px; }
+    .eyebrow { margin: 0 0 6px; color: var(--green); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+    .headline h2 { margin: 0; font: 600 38px/.95 var(--display); letter-spacing: .025em; text-transform: uppercase; }
+    .status-chip { display: inline-flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .status-chip.running { border-color: rgba(183,239,99,.5); color: var(--green); }
+    .status-chip.fault { border-color: rgba(255,113,107,.6); color: var(--red); }
+    .tabs { display: flex; gap: 4px; margin: 0 0 18px; border-bottom: 1px solid var(--line); }
+    .tab { min-width: 110px; padding: 12px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); text-align: left; cursor: pointer; }
+    .tab span { display: block; margin-bottom: 4px; color: inherit; font-size: 9px; }
+    .tab strong { font: 600 16px var(--display); letter-spacing: .04em; text-transform: uppercase; }
+    .tab.active { border-bottom-color: var(--green); color: var(--text); }
+    .tab.active span { color: var(--green); }
+    .page { display: none; animation: arrive .24s ease-out both; }
+    .page.active { display: block; }
+    @keyframes arrive { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .controller-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .8fr); gap: 14px; }
+    .surface { border: 1px solid var(--line); background: rgba(24,33,30,.94); }
+    .surface-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+    .surface-head h3 { margin: 0; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    .surface-head .index { color: var(--green); }
+    .overview { padding: 18px; }
+    .hero-metrics { display: grid; grid-template-columns: minmax(210px, .82fr) 1.6fr; gap: 20px; align-items: center; }
+    .ring-wrap { display: grid; place-items: center; min-height: 230px; border-right: 1px solid var(--line); }
+    .ring { position: relative; width: 190px; aspect-ratio: 1; }
+    .ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 8; }
+    .ring-track { stroke: #35443e; }
+    .ring-value { stroke: var(--green); stroke-linecap: butt; transition: stroke-dashoffset .5s ease; }
+    .ring-copy { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; }
+    .ring-copy strong { font: 600 45px/.9 var(--display); }
+    .ring-copy span { margin-top: 8px; color: var(--muted); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .metric { min-height: 104px; padding: 14px; background: var(--panel); }
+    .metric label { display: block; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .metric strong { display: block; margin-top: 12px; font: 600 29px/1 var(--display); }
+    .metric strong small { color: var(--muted); font: 400 12px var(--mono); }
+    .metric.accent-green strong { color: var(--green); }
+    .metric.accent-cyan strong { color: var(--cyan); }
+    .metric.accent-amber strong { color: var(--amber); }
+    .level-row { display: grid; grid-template-columns: 120px 1fr 55px; gap: 12px; align-items: center; padding: 13px 2px 0; color: var(--muted); font-size: 10px; }
+    .level-track { height: 5px; background: #34423c; }
+    .level-fill { height: 100%; width: 0; background: var(--cyan); transition: width .5s ease; }
+    .level-row.water .level-fill { background: var(--amber); }
+    .level-row output { color: var(--text); text-align: right; }
+    .controls { padding: 18px; }
+    .setpoint-value { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 4px; }
+    .setpoint-value strong { font: 600 46px/.9 var(--display); color: var(--green); }
+    .setpoint-value span { color: var(--muted); font-size: 11px; }
+    input[type="range"] { width: 100%; height: 4px; margin: 20px 0 7px; accent-color: var(--green); cursor: pointer; }
+    .range-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; }
+    .control-label { margin: 22px 0 9px; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .mode-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .mode-button, .action-button { min-height: 38px; border: 1px solid var(--line); background: #121a17; color: var(--muted); font-size: 10px; cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+    .mode-button:hover, .mode-button.selected { border-color: var(--cyan); color: var(--cyan); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 18px; }
+    .action-button { min-height: 44px; color: var(--text); font-weight: 600; letter-spacing: .08em; }
+    .action-button.start { border-color: #5a7839; background: #27351e; color: var(--green); }
+    .action-button.stop { border-color: #74433e; background: #382421; color: #ff948b; }
+    .action-button:disabled, .mode-button:disabled { opacity: .45; cursor: not-allowed; }
+    .telemetry-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 14px; border: 1px solid var(--line); background: var(--line); }
+    .strip-item { padding: 12px 14px; background: var(--panel); }
+    .strip-item span { display: block; color: var(--muted); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+    .strip-item strong { display: block; margin-top: 7px; font-size: 12px; font-weight: 500; }
+    .sensor-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+    .sensor { min-height: 116px; padding: 16px; background: var(--panel); }
+    .sensor small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .sensor strong { display: block; margin-top: 20px; font: 600 26px/1 var(--display); }
+    .sensor em { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-style: normal; }
+    .sensor.safety strong { color: var(--amber); }
+    .sensor.alert strong { color: var(--cyan); }
+    .page-note { margin: 14px 0 0; color: var(--muted); font-size: 10px; }
+    .bottomline { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .04em; }
+    .bottomline strong { color: var(--text); font-weight: 500; }
+    @media (max-width: 900px) {
+      .controller-grid { grid-template-columns: 1fr; }
+      .sensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 14px 12px 20px; }
+      .topline { align-items: flex-start; }
+      .brand h1 { font-size: 21px; }
+      .connection { font-size: 9px; }
+      .headline { align-items: flex-start; flex-direction: column; padding-top: 22px; }
+      .headline h2 { font-size: 32px; }
+      .tabs { gap: 0; }
+      .tab { flex: 1; min-width: 0; padding: 10px 7px; }
+      .tab strong { font-size: 14px; }
+      .hero-metrics { grid-template-columns: 1fr; gap: 14px; }
+      .ring-wrap { min-height: 195px; border-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+      .ring { width: 165px; }
+      .metric { min-height: 90px; padding: 11px; }
+      .metric strong { font-size: 25px; }
+      .level-row { grid-template-columns: 88px 1fr 48px; gap: 8px; }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .sensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sensor { min-height: 100px; padding: 12px; }
+      .sensor strong { font-size: 23px; margin-top: 16px; }
+      .bottomline { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PE</div>
+        <div><h1>PEMWE / STACK MONITOR</h1><p>Local plant simulation · GIGA R1</p></div>
+      </div>
+      <div class="connection"><i class="lamp" id="mqttLamp"></i><span id="connectionText">CONNECTING MQTT</span></div>
+    </header>
+
+    <section class="headline">
+      <div><p class="eyebrow">Process view / <span id="viewNumber">00</span></p><h2 id="viewTitle">Controller</h2></div>
+      <div class="status-chip" id="statusChip"><i class="lamp" id="stateLamp"></i><span id="stateText">WAITING FOR DATA</span></div>
+    </section>
+
+    <nav class="tabs" aria-label="Process pages">
+      <button class="tab active" data-page="0"><span>PAGE 00</span><strong>Controller</strong></button>
+      <button class="tab" data-page="1"><span>PAGE 01</span><strong>Thermal</strong></button>
+      <button class="tab" data-page="2"><span>PAGE 02</span><strong>Water / Gas</strong></button>
+    </nav>
+
+    <section class="page active" id="page0">
+      <div class="controller-grid">
+        <section class="surface">
+          <div class="surface-head"><h3>Stack operating point</h3><span class="index">SIM / LIVE</span></div>
+          <div class="overview">
+            <div class="hero-metrics">
+              <div class="ring-wrap">
+                <div class="ring" role="img" aria-label="System efficiency">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="ring-track" cx="60" cy="60" r="51"></circle>
+                    <circle class="ring-value" id="efficiencyArc" cx="60" cy="60" r="51"></circle>
+                  </svg>
+                  <div class="ring-copy"><strong id="efficiencyValue">--</strong><span>Efficiency %</span></div>
+                </div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric accent-green"><label>Oxygen flow</label><strong><span id="oxygenValue">--</span> <small>L/min</small></strong></div>
+                <div class="metric accent-cyan"><label>Hydrogen</label><strong><span id="hydrogenValue">--</span> <small>g/s</small></strong></div>
+                <div class="metric accent-amber"><label>Stack power</label><strong><span id="powerValue">--</span> <small>kW</small></strong></div>
+                <div class="metric"><label>Cell temperature</label><strong><span id="temperatureValue">--</span> <small>°C</small></strong></div>
+              </div>
+            </div>
+            <div class="level-row water"><span>Water reserve</span><div class="level-track"><div class="level-fill" id="waterBar"></div></div><output id="waterValue">--%</output></div>
+            <div class="level-row"><span>O₂ store</span><div class="level-track"><div class="level-fill" id="storageBar"></div></div><output id="storageValue">-- L</output></div>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-head"><h3>Setpoint & commands</h3><span class="index">HMI LINK</span></div>
+          <div class="controls">
+            <div class="control-label">Production target</div>
+            <div class="setpoint-value"><strong><span id="setpointValue">30</span>%</strong><span>Normalized output</span></div>
+            <input id="setpoint" type="range" min="0" max="100" value="30" aria-label="Production setpoint">
+            <div class="range-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div class="control-label">Operating mode</div>
+            <div class="mode-select" role="group" aria-label="Operating mode">
+              <button class="mode-button selected" data-mode="AUTO">AUTO</button>
+              <button class="mode-button" data-mode="MANUAL">MANUAL</button>
+              <button class="mode-button" data-mode="MPC">MPC</button>
+            </div>
+            <div class="actions">
+              <button class="action-button start" id="startButton">START</button>
+              <button class="action-button stop" id="stopButton">STOP</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="telemetry-strip">
+        <div class="strip-item"><span>Stack current</span><strong><b id="currentValue">--</b> A</strong></div>
+        <div class="strip-item"><span>Cell voltage</span><strong><b id="voltageValue">--</b> V</strong></div>
+        <div class="strip-item"><span>Stack health</span><strong><b id="healthValue">--</b> %</strong></div>
+        <div class="strip-item"><span>Simulation step</span><strong>#<b id="stepValue">--</b></strong></div>
+      </div>
+    </section>
+
+    <section class="page" id="page1">
+      <section class="surface">
+        <div class="surface-head"><h3>Temperature & pressure channels</h3><span class="index">PAGE 01 / HMI</span></div>
+        <div class="sensor-grid">
+          <div class="sensor"><small>Water temperature</small><strong id="waterTemp">--</strong><em>°C · inlet</em></div>
+          <div class="sensor"><small>Hydrogen temperature</small><strong id="h2Temp">--</strong><em>°C · outlet</em></div>
+          <div class="sensor"><small>Oxygen temperature</small><strong id="o2Temp">--</strong><em>°C · outlet</em></div>
+          <div class="sensor safety"><small>Cell stack</small><strong id="stackTemp">--</strong><em>°C · thermal limit 80</em></div>
+          <div class="sensor"><small>Heater temperature</small><strong id="heaterTemp">--</strong><em>°C · heater</em></div>
+          <div class="sensor"><small>Stack pressure A</small><strong id="pressureA">--</strong><em>bar · cable sensor</em></div>
+          <div class="sensor"><small>Water inlet pressure</small><strong id="pressureB">--</strong><em>bar · feed</em></div>
+          <div class="sensor"><small>Stack pressure B</small><strong id="pressureC">--</strong><em>bar · stack sensor</em></div>
+        </div>
+      </section>
+      <p class="page-note">Thermal and pressure channels update from the same simulated process snapshot shown on the Nextion page 1.</p>
+    </section>
+
+    <section class="page" id="page2">
+      <section class="surface">
+        <div class="surface-head"><h3>Water quality & gas safety</h3><span class="index">PAGE 02 / HMI</span></div>
+        <div class="sensor-grid">
+          <div class="sensor alert"><small>Water conductivity</small><strong id="conductivity">--</strong><em>µS/cm</em></div>
+          <div class="sensor safety"><small>Water level</small><strong id="waterLevel">--</strong><em>% · tank</em></div>
+          <div class="sensor"><small>Feed flow</small><strong id="waterFlow">--</strong><em>L/min</em></div>
+          <div class="sensor safety"><small>H₂ detector</small><strong id="hydrogenPpm">--</strong><em>ppm · stack</em></div>
+          <div class="sensor"><small>Heater temperature</small><strong id="heaterTemp2">--</strong><em>°C · auxiliary</em></div>
+          <div class="sensor alert"><small>O₂ purity / stack</small><strong id="oxygenStack">--</strong><em>%</em></div>
+          <div class="sensor alert"><small>O₂ purity / storage</small><strong id="oxygenStorage">--</strong><em>%</em></div>
+          <div class="sensor"><small>Process state</small><strong id="processState">--</strong><em id="processMode">mode unavailable</em></div>
+        </div>
+      </section>
+      <p class="page-note">Sensor values are illustrative outputs of the local PEMWE simulation, not physical sensor readings.</p>
+    </section>
+
+    <footer class="bottomline"><span>TOPIC <strong>pem/sim/state</strong></span><span>LAST PACKET <strong id="packetAge">--</strong></span><span id="messageText">Waiting for simulator telemetry</span></footer>
+  </main>
+  <script>
+    const stateTopic = 'pem/sim/state';
+    const setpointInput = document.getElementById('setpoint');
+    const mqttLamp = document.getElementById('mqttLamp');
+    const connectionText = document.getElementById('connectionText');
+    const messageText = document.getElementById('messageText');
+    let mqttClient = null;
+    let lastPacketAt = 0;
+    let currentMode = 'AUTO';
+
+    function displayNumber(value, digits = 1) {
+      const number = Number(value);
+      return Number.isFinite(number) ? number.toFixed(digits) : '--';
+    }
+
+    function setText(id, value) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value;
+    }
+
+    function setLevel(id, value, max) {
+      const number = Math.max(0, Math.min(Number(value) || 0, max));
+      document.getElementById(id).style.width = (number / max * 100) + '%';
+    }
+
+    function showPage(pageNumber) {
+      document.querySelectorAll('.tab').forEach((tab) => tab.classList.toggle('active', Number(tab.dataset.page) === pageNumber));
+      document.querySelectorAll('.page').forEach((page) => page.classList.toggle('active', page.id === 'page' + pageNumber));
+      setText('viewNumber', String(pageNumber).padStart(2, '0'));
+      setText('viewTitle', ['Controller', 'Thermal', 'Water / Gas'][pageNumber]);
+    }
+
+    function updateState(data) {
+      const efficiency = Math.max(0, Math.min(Number(data.eff_pct) || 0, 100));
+      const circumference = 2 * Math.PI * 51;
+      const arc = document.getElementById('efficiencyArc');
+      arc.style.strokeDasharray = String(circumference);
+      arc.style.strokeDashoffset = String(circumference * (1 - efficiency / 100));
+      setText('efficiencyValue', displayNumber(efficiency, 0));
+      setText('oxygenValue', displayNumber(data.O2_Lpm, 1));
+      setText('hydrogenValue', displayNumber(Number(data.H2_kg_s) * 1000, 3));
+      setText('powerValue', displayNumber(data.P_kW, 1));
+      setText('temperatureValue', displayNumber(data.T_C, 1));
+      setText('waterValue', displayNumber(data.water_tank_L, 0) + '%');
+      setLevel('waterBar', data.water_tank_L, 100);
+      setText('storageValue', displayNumber(data.storage_L, 0) + ' L');
+      setLevel('storageBar', data.storage_L, Number(data.storage_max_L) || 2000);
+      setText('setpointValue', displayNumber(data.prodRateSet, 0));
+      setpointInput.value = String(Math.max(0, Math.min(100, Number(data.prodRateSet) || 0)));
+      setText('currentValue', displayNumber(data.I_stack, 1));
+      setText('voltageValue', displayNumber(data.V_cell, 2));
+      setText('healthValue', displayNumber(data.health_pct, 1));
+      setText('stepValue', String(data.step ?? '--'));
+
+      setText('waterTemp', displayNumber(data.water_temp_C, 1));
+      setText('h2Temp', displayNumber(data.h2_temp_C, 1));
+      setText('o2Temp', displayNumber(data.o2_temp_C, 1));
+      setText('stackTemp', displayNumber(data.cell_stack_temp_C, 1));
+      setText('heaterTemp', displayNumber(data.heater_temp_C, 1));
+      setText('pressureA', displayNumber(data.stack_press_cable, 2));
+      setText('pressureB', displayNumber(data.water_inlet_press, 2));
+      setText('pressureC', displayNumber(data.stack_press_sensor, 2));
+      setText('conductivity', displayNumber(data.water_conductivity, 2));
+      setText('waterLevel', displayNumber(data.water_level, 1));
+      setText('waterFlow', displayNumber(data.water_flow, 2));
+      setText('hydrogenPpm', displayNumber(data.mq8_h2_stack, 1));
+      setText('heaterTemp2', displayNumber(data.heater_temp_sensor2_C, 1));
+      setText('oxygenStack', displayNumber(data.o2_sensor_stack, 1));
+      setText('oxygenStorage', displayNumber(data.o2_sensor_stor, 1));
+      setText('processState', data.state || 'UNKNOWN');
+      setText('processMode', data.mode || 'mode unavailable');
+
+      const state = String(data.state || 'WAITING').toUpperCase();
+      const chip = document.getElementById('statusChip');
+      chip.classList.toggle('running', state === 'RUNNING');
+      chip.classList.toggle('fault', state.includes('FAULT') || state.includes('STOP'));
+      const modeLabel = data.mode && data.mode !== 'NONE' ? ' / ' + data.mode : '';
+      const linkLabel = data.link_status ? ' · ' + data.link_status : '';
+      setText('stateText', state + modeLabel + linkLabel);
+      lastPacketAt = Date.now();
+      setText('packetAge', 'just now');
+      messageText.textContent = 'Simulation step ' + (data.step ?? '--') + ' received';
+    }
+
+    function publish(topic, value) {
+      if (!mqttClient || !mqttClient.connected) {
+        messageText.textContent = 'Connect to MQTT before sending commands';
+        return;
+      }
+      mqttClient.publish(topic, String(value), { qos: 0, retain: false });
+      messageText.textContent = 'Sent ' + topic;
+    }
+
+    document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => showPage(Number(tab.dataset.page))));
+    document.querySelectorAll('.mode-button').forEach((button) => button.addEventListener('click', () => {
+      currentMode = button.dataset.mode;
+      document.querySelectorAll('.mode-button').forEach((item) => item.classList.toggle('selected', item === button));
+      publish('pem/web/control', currentMode);
+    }));
+    setpointInput.addEventListener('input', () => setText('setpointValue', setpointInput.value));
+    setpointInput.addEventListener('change', () => publish('dashboard/setpoint', setpointInput.value));
+    document.getElementById('startButton').addEventListener('click', () => {
+      publish('pem/web/control', currentMode);
+      publish('pem/web/control', 'START');
+    });
+    document.getElementById('stopButton').addEventListener('click', () => publish('pem/web/control', 'STOP'));
+
+    if (window.mqtt) {
+      const clientId = 'pemwe_web_' + Math.random().toString(16).slice(2, 10);
+      mqttClient = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+        clientId,
+        clean: true,
+        connectTimeout: 10000,
+        keepalive: 30,
+        reconnectPeriod: 3000
+      });
+      mqttClient.on('connect', () => {
+        mqttLamp.className = 'lamp online';
+        connectionText.textContent = 'MQTT CONNECTED';
+        mqttClient.subscribe(stateTopic, { qos: 0 });
+        document.querySelectorAll('.action-button, .mode-button').forEach((button) => { button.disabled = false; });
+      });
+      mqttClient.on('reconnect', () => { connectionText.textContent = 'RECONNECTING'; });
+      mqttClient.on('offline', () => {
+        mqttLamp.className = 'lamp error';
+        connectionText.textContent = 'MQTT OFFLINE';
+      });
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== stateTopic) return;
+        try { updateState(JSON.parse(payload.toString())); }
+        catch (error) { messageText.textContent = 'Invalid simulator packet'; }
+      });
+      mqttClient.on('error', () => {
+        mqttLamp.className = 'lamp error';
+        connectionText.textContent = 'MQTT ERROR';
+      });
+    } else {
+      mqttLamp.className = 'lamp error';
+      connectionText.textContent = 'MQTT LIBRARY UNAVAILABLE';
+    }
+
+    document.querySelectorAll('.action-button, .mode-button').forEach((button) => { button.disabled = true; });
+    setInterval(() => {
+      if (!lastPacketAt) return;
+      const age = Math.floor((Date.now() - lastPacketAt) / 1000);
+      setText('packetAge', age < 2 ? 'just now' : age + 's ago');
+    }, 1000);
+  </script>
+</body>
+</html>
